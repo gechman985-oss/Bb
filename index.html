@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>መንፈሳዊ AI ረዳት | በጌች የቀረበ</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
+        h1 { color: #6c5ce7; font-size: 22px; }
+        input { width: 100%; padding: 15px; margin: 15px 0; border: 2px solid #eee; border-radius: 10px; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 15px; background: #6c5ce7; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; }
+        #response { margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 10px; text-align: left; line-height: 1.6; font-size: 16px; min-height: 50px; white-space: pre-wrap; }
+        .loading { color: #e67e22; font-weight: bold; display: none; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="color: #6c5ce7;">🙏 መንፈሳዊ AI ረዳት</h2>
+    <p>የፈለጉትን ጥያቄ በአማርኛ ይጠይቁ</p>
+    
+    <input type="text" id="userInput" placeholder="ለምሳሌ፦ ስለ ትዕግስት መጽሐፍ ቅዱስ ምን ይላል?">
+    <button onclick="askGemini()">ጥያቄውን ለ AI ላክ</button>
+    
+    <div id="loading" class="loading">Gemini መልስ እየጻፈ ነው...</div>
+    <div id="response">መልሱ እዚህ ይታያል...</div>
+    
+    <p style="font-size: 10px; color: #aaa; margin-top: 20px;">ጌታሁን በላቸው | 2026</p>
+</div>
+
+<script>
+    async function askGemini() {
+        const prompt = document.getElementById('userInput').value;
+        const resDiv = document.getElementById('response');
+        const loader = document.getElementById('loading');
+        
+        // ያንተ አዲሱ API Key
+        const API_KEY = "AIzaSyBSiSCpjP-RySESIqifCPqZRN2wi7K8QZU"; 
+        
+        // ስህተቱን ለማረም v1 ስሪትን እንጠቀማለን
+        const URL = `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+
+        if(!prompt) return alert("እባክዎ ጥያቄ ይጻፉ!");
+
+        loader.style.display = "block";
+        resDiv.innerText = "በመፈለግ ላይ...";
+
+        try {
+            const response = await fetch(URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: "እንደ መንፈሳዊ መሪ በመሆን ለሚከተለው ጥያቄ በመጽሐፍ ቅዱስ መሠረት በአማርኛ መልስ ስጥ፦ " + prompt }] }]
+                })
+            });
+
+            const data = await response.json();
+            
+            if (data.error) {
+                resDiv.innerText = "ስህተት፦ " + data.error.message;
+            } else {
+                resDiv.innerText = data.candidates[0].content.parts[0].text;
+            }
+        } catch (e) {
+            resDiv.innerText = "ኔትወርክ ተቋርጧል።";
+        } finally {
+            loader.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
